@@ -7,7 +7,12 @@ import numpy as np
 # Import data
 TICKERS = ["SPY"]
 
-data = yf.download(TICKERS, start="2024-01-01")
+data =\
+(
+    yf
+    .download(TICKERS, start="2024-01-01")
+    .droplevel("Ticker", 1)
+)
 
 # Make position series
 closes = data.Close
@@ -17,7 +22,8 @@ sma =\
     closes
     .rolling(window=5)
     .mean()
-    .rename(columns = {"SPY":"sma5"})
+    .rename("sma5")
+    .to_frame()
     .assign(
         sma20 = closes.rolling(window=20).mean()
     )
@@ -38,8 +44,9 @@ sma_position =\
 sma_book =\
 (
     (closes / closes.shift(1) - 1)
-    .rename(columns = {"SPY" : "simple_returns"})
+    .rename("simple_returns")
     .fillna(0.0)
+    .to_frame()
     .assign(executed = sma_position.position.shift(1).fillna(0.0))
     .assign(sma_returns = lambda df_: df_.simple_returns * df_.executed)
     .assign(sma_equity = lambda df_: (df_.sma_returns + 1).cumprod() - 1)
@@ -47,10 +54,10 @@ sma_book =\
 
 candlestick = go.Candlestick(
     x = list(data.index),
-    open = list(map(lambda x: float(x), data.Open.to_numpy().flatten())),
-    high = list(map(lambda x: float(x), data.High.to_numpy().flatten())),
-    low = list(map(lambda x: float(x), data.Low.to_numpy().flatten())),
-    close = list(map(lambda x: float(x), data.Close.to_numpy().flatten())),
+    open = list(data.Open),
+    high = list(data.High),
+    low = list(data.Low),
+    close = list(data.Close),
     name = "SPY"
 )
 
@@ -59,10 +66,11 @@ layout = go.Layout(title = "Candlestick Chart of SPY",
                     yaxis=dict(title = "Price"))
 
 fig = go.Figure(data = [candlestick], layout=layout)
+
 fig.add_trace(
     go.Scatter(
         x = list(sma.index),
-        y = list(map(lambda x: float(x), sma.sma5.to_numpy().flatten())),
+        y = list(sma.sma5),
         name = "Simple Moving Average 5",
         line=dict(
             color = "#D1EEEA",
@@ -72,7 +80,7 @@ fig.add_trace(
 fig.add_trace(
     go.Scatter(
         x = list(sma.index),
-        y = list(map(lambda x: float(x), sma.sma20.to_numpy().flatten())),
+        y = list(sma.sma20),
         name = "Simple Moving Average 20",
         line=dict(
             color = "#FFFF00",
