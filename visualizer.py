@@ -169,7 +169,7 @@ left.plotly_chart(fig)
 right.write(data)
 
 c.markdown("## Simulated Trading PnL")
-c.markdown("Execution shifting to the next day")
+c.markdown("Execution shifted to the next day")
 left2, right2 = c.columns([2,1])
 left2.plotly_chart(go.Figure(data = [equity]))
 right2.write(sma_book)
