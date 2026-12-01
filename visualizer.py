@@ -97,7 +97,7 @@ fig.add_trace(
         y = list(sma.sma5),
         name = "Simple Moving Average 5",
         line=dict(
-            color = "#D1EEEA",
+            color = "#00FFFF",
         )
     ))
 
