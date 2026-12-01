@@ -120,7 +120,7 @@ fig.add_trace(
 
         # Properties associated with points 
         marker=dict(
-            size=10,
+            size=12,
             color="#2ED225",
             symbol="triangle-up",
             line=dict(width=1, color="#000000")
@@ -137,7 +137,7 @@ fig.add_trace(
 
         # Properties associated with points 
         marker=dict(
-            size=10,
+            size=12,
             color="#FF0000",
             symbol="triangle-down",
             line=dict(width=1, color="#000000")
@@ -149,7 +149,7 @@ equity =\
 (
     go.Scatter(
         x = list(sma_book.index),
-        y = list(map(lambda x: float(x) * 100, sma_book.sma_equity.to_numpy().flatten()))
+        y = list(sma_book.sma_equity)
     )
 )
 
@@ -163,13 +163,14 @@ equity =\
 st.set_page_config(layout="wide")
 c = st.container()
 
-c.markdown("## Pulled OHLC Data")
+c.markdown("## SMA Crossover on SPY")
+c.markdown("#### Buy when 5 period SMA crosses over 20 period SMA")
 left, right = c.columns([2, 1])
 left.plotly_chart(fig)
 right.write(data)
 
 c.markdown("## Simulated Trading PnL")
-c.markdown("Execution shifted to the next day")
+c.markdown("#### Capital growth with this strategy")
 left2, right2 = c.columns([2,1])
 left2.plotly_chart(go.Figure(data = [equity]))
 right2.write(sma_book)
